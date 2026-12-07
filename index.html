@@ -1,496 +1,468 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Debt &amp; Investment Tracker</title>
 <style>
 *{box-sizing:border-box}
-:root{--teal:#0d9488;--teal2:#0f766e;--teal-deep:#134e4a;--ink:#0f1f1d;--mut:#5f716e;--bg:#e9f4f1;--card:#ffffff;--line:#dce8e4;--red:#dc2626;--green:#15803d;--amber:#b45309;--gold:#f59e0b;--shadow:0 1px 3px rgba(15,60,55,.08),0 8px 24px rgba(15,60,55,.07)}
-html{scroll-behavior:smooth}
-body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;margin:0;color:var(--ink);font-size:15px;background:linear-gradient(160deg,#d7efe8 0%,#e9f4f1 38%,#fdf8ec 100%);background-attachment:fixed;min-height:100vh;-webkit-tap-highlight-color:transparent}
-.app{max-width:520px;margin:0 auto;padding-bottom:92px;min-height:100vh}
-header{background:linear-gradient(120deg,#0f766e 0%,#0d9488 55%,#14b8a6 100%);color:#fff;padding:20px 18px 18px;position:sticky;top:0;z-index:5;box-shadow:0 4px 20px rgba(13,92,84,.28);border-radius:0 0 22px 22px}
-header h1{font-size:21px;margin:0;letter-spacing:.2px}
+:root{--t:#0d9488;--t2:#0f766e;--td:#134e4a;--ink:#0f1f1d;--mut:#5f716e;--line:#dce8e4;--red:#dc2626;--grn:#15803d;--amb:#b45309;--sh:0 1px 3px rgba(15,60,55,.08),0 8px 24px rgba(15,60,55,.07)}
+body{font:15px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;margin:0;color:var(--ink);background:linear-gradient(160deg,#d7efe8,#e9f4f1 40%,#fdf8ec) fixed;min-height:100vh;-webkit-tap-highlight-color:transparent}
+.hidden{display:none!important}
+.app{max-width:520px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+header{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;padding:18px 18px 16px;border-radius:0 0 22px 22px;box-shadow:0 4px 20px rgba(13,92,84,.28)}
+header h1{font-size:21px;margin:0}
 header p{margin:4px 0 0;font-size:12.5px;opacity:.88}
 main{padding:14px 12px}
-h2{font-size:16px;margin:20px 4px 9px;color:var(--teal-deep);letter-spacing:.2px}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow);animation:rise .35s ease both;transition:transform .18s ease,box-shadow .18s ease}
-.card:hover{transform:translateY(-2px);box-shadow:0 2px 6px rgba(15,60,55,.08),0 14px 32px rgba(15,60,55,.12)}
+h2{font-size:16px;margin:20px 4px 9px;color:var(--td)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:linear-gradient(180deg,#ffffff,#f4faf8);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow);animation:rise .35s ease both;transition:transform .18s ease,box-shadow .18s ease;position:relative;overflow:hidden}
-.stat::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--teal),#2dd4bf)}
-.stat:hover{transform:translateY(-2px);box-shadow:0 2px 6px rgba(15,60,55,.08),0 14px 32px rgba(15,60,55,.12)}
-.stat b{display:block;font-size:21px;margin-top:3px}
+.stat{background:linear-gradient(180deg,#fff,#f4faf8);border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--sh);border-left:4px solid var(--t)}
 .stat span{font-size:12px;color:var(--mut)}
-.stat.debt b{color:var(--red)}
-.stat.debt::before{background:linear-gradient(180deg,#f87171,#dc2626)}
-.stat.inv b{color:var(--teal2)}
-.big{font-size:24px;font-weight:700}
+.stat b{display:block;font-size:21px;margin-top:3px}
+.stat.debt{border-left-color:var(--red)}.stat.debt b{color:var(--red)}
+.stat.inv b{color:var(--t2)}
 .mut{color:var(--mut);font-size:13px;line-height:1.5}
-.rowline{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #edf3f1;font-size:14px}
-.rowline:first-of-type{border-top:none}
-.badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:99px;background:#ccfbf1;color:var(--teal2);font-weight:700}
-.badge.red{background:#fee2e2;color:var(--red)}
-.badge.amber{background:#fef3c7;color:var(--amber)}
-.badge.green{background:#dcfce7;color:var(--green)}
-input,select,textarea{width:100%;padding:12px 13px;border:1.5px solid #cbdeda;border-radius:12px;font:inherit;margin-bottom:10px;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.18)}
-label{font-size:13px;color:var(--mut);display:block;margin:2px 0 5px;font-weight:600}
-button{font:inherit;padding:13px 16px;border:none;border-radius:14px;background:linear-gradient(120deg,#0f766e,#0d9488);color:#fff;cursor:pointer;width:100%;font-weight:700;box-shadow:0 4px 14px rgba(13,148,136,.32);transition:transform .12s ease,box-shadow .15s ease,filter .15s ease}
-button:hover{filter:brightness(1.07);box-shadow:0 6px 18px rgba(13,148,136,.4)}
-button:active{transform:scale(.97)}
-button.ghost{background:#fff;color:var(--teal2);border:1.5px solid var(--teal);box-shadow:none}
-button.ghost:hover{background:#f0fdfa}
-button.small{width:auto;padding:9px 14px;font-size:13px}
-.msg{font-size:13px;margin:6px 0 0}
-.msg.ok{color:var(--green)} .msg.err{color:var(--red)}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:5;box-shadow:0 -4px 20px rgba(15,60,55,.08)}
-nav button{background:none;color:var(--mut);border-radius:0;padding:11px 0 13px;font-size:12px;flex:1;box-shadow:none}
-nav button:hover{color:var(--teal);filter:none}
-nav button.on{color:var(--teal);font-weight:800}
+.rl{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #edf3f1;font-size:14px}
+.badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:99px;background:#ccfbf1;color:var(--t2);font-weight:700;white-space:nowrap}
+.badge.red{background:#fee2e2;color:var(--red)}.badge.amber{background:#fef3c7;color:var(--amb)}.badge.green{background:#dcfce7;color:var(--grn)}
+details>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+details>summary::-webkit-details-marker{display:none}
+details.card>summary+*{margin-top:10px}
+details.more{margin:4px 0 12px}
+details.more>summary{color:var(--t2);font-size:13px;font-weight:700}
+details.more[open]>summary{margin-bottom:10px}
+input,select{width:100%;padding:12px 13px;border:1.5px solid #cbdeda;border-radius:12px;font:inherit;background:#fff;margin:0}
+input:focus,select:focus,button:focus-visible{outline:none;border-color:var(--t);box-shadow:0 0 0 3px rgba(13,148,136,.22)}
+label{font-size:13px;color:var(--mut);display:block;margin:0 0 5px;font-weight:600}
+.fld{margin-bottom:12px}
+.hint{font-size:12.5px;color:var(--mut);margin-top:5px;line-height:1.5}
+.hint:empty{display:none}
+.hint a{color:var(--t2);font-weight:700;cursor:pointer;text-decoration:underline}
+label.chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);font-weight:500;margin-bottom:6px}
+label.chk input{width:auto}
+button{font:inherit;padding:13px 16px;border:none;border-radius:14px;background:linear-gradient(120deg,#0f766e,#0d9488);color:#fff;cursor:pointer;width:100%;font-weight:700;box-shadow:0 4px 14px rgba(13,148,136,.3)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.6;cursor:default}
+button.ghost{background:#fff;color:var(--t2);border:1.5px solid var(--t);box-shadow:none}
+button.small{width:auto;padding:8px 13px;font-size:13px}
+.seg{display:flex;gap:6px}
+.seg button{background:#fff;color:var(--mut);border:1.5px solid #cbdeda;box-shadow:none;padding:11px 6px;font-size:13.5px}
+.seg button.on{background:#ccfbf1;color:var(--t2);border-color:var(--t)}
+.msg{font-size:13px;margin:8px 0 0}.msg.err{color:var(--red)}.msg.ok{color:var(--grn)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 10px}
+.top span:last-child{display:flex;gap:6px}
+.pill{background:#ccfbf1;color:var(--t2);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.quick button{padding:12px 4px;font-size:13.5px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh);text-align:left;padding:14px;display:flex;flex-direction:column;gap:3px}
+.tile .ic{font-size:22px}.tile small{color:var(--mut);font-weight:500;font-size:12px;line-height:1.35}
+.tile.wide{grid-column:1/-1}
+.li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #edf3f1;font-size:14px}
+.li:first-child{border-top:none}
+.li .r{text-align:right;white-space:nowrap}
+.li small{color:var(--mut);font-size:12px}
 .txn{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f0f7f4;border-radius:6px;padding:2px 6px;word-break:break-all}
-.hidden{display:none}
-.center{text-align:center}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;color:var(--mut);border-radius:0;padding:11px 0 13px;font-size:12.5px;flex:1;box-shadow:none}
+nav button.on{color:var(--t);font-weight:800}
 .login{max-width:420px;margin:40px auto 0;padding:0 16px}
-.login .card{padding:22px}
-.pill{display:inline-block;background:#ccfbf1;color:var(--teal2);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:8px 4px;border-bottom:1px solid #edf3f1;text-align:left;vertical-align:top}
-th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
-tr:hover td{background:#f8fcfb}
+.login .card{padding:20px}
+#busy{position:fixed;top:0;left:0;width:100%;height:3px;z-index:30;opacity:0;transition:opacity .2s;background:linear-gradient(90deg,transparent,#14b8a6,transparent) no-repeat;background-size:40% 100%;animation:bz 1s linear infinite}
+#busy.on{opacity:1}
+@keyframes bz{from{background-position:-40% 0}to{background-position:140% 0}}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);background:#134e4a;color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .2s;z-index:40;max-width:92%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}#toast.bad{background:var(--red)}
 @media (min-width:720px){
-  .app{max-width:1060px;padding-bottom:96px}
-  header{padding:26px 28px 22px}
-  header h1{font-size:26px}
-  header p{font-size:13.5px}
-  main{padding:20px 24px}
-  .grid{grid-template-columns:repeat(4,1fr);gap:14px}
-  .stat b{font-size:24px}
-  nav{max-width:1060px}
-  nav button{font-size:13px;padding:13px 0 15px}
-  #tab-add .card,#tab-manage .card,#tab-add h2,#tab-manage h2{max-width:680px;margin-left:auto;margin-right:auto}
-  #tab-add h2,#tab-manage h2{margin-top:22px}
-  .login{margin-top:70px}
+ .app{max-width:1060px}
+ header{padding:24px 28px 20px}header h1{font-size:26px}
+ main{padding:20px 24px}
+ .grid{grid-template-columns:repeat(4,1fr);gap:14px}
+ nav{max-width:1060px}
+ .narrow{max-width:680px;margin:0 auto}
+ .tiles{grid-template-columns:repeat(4,1fr)}.tile.wide{grid-column:auto}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="app" id="app">
-<header><h1>Debt &amp; Investment</h1><p>Track investments, profit shares &amp; what you owe — in Taka</p></header>
+<div id="busy"></div><div id="toast"></div>
+<div class="app">
+<header><h1>Debt &amp; Investment</h1><p>Investments, profit shares &amp; what you owe — in Taka</p></header>
 
-<!-- LOGIN -->
 <div id="loginView" class="login hidden">
   <div class="card">
     <h2 style="margin-top:0">Log in</h2>
-    <label>Email</label>
-    <input id="lemail" type="email" placeholder="you@example.com" autocomplete="username">
-    <label>Password</label>
-    <input id="lpw" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="fld"><label>Email</label><input id="lemail" type="email" autocomplete="username" placeholder="you@example.com"></div>
+    <div class="fld"><label>Password</label><input id="lpw" type="password" autocomplete="current-password" placeholder="Password"></div>
     <button onclick="doLogin()">Log in</button>
     <p class="msg err" id="loginMsg"></p>
-    <p class="mut" style="margin-top:14px">Only people the admin added can log in. Ask the admin for an account, or use the default admin account given to you.</p>
+    <p class="mut">Only people the admin added can log in.</p>
   </div>
 </div>
 
-<!-- MAIN -->
 <main id="mainView" class="hidden">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px">
-    <span class="pill" id="whoPill"></span>
-    <button class="small ghost" onclick="doLogout()">Log out</button>
-  </div>
+  <div class="top"><span class="pill" id="whoPill"></span><span><button class="small ghost" onclick="load()">Refresh</button><button class="small ghost" onclick="doLogout()">Log out</button></span></div>
 
-  <!-- DASHBOARD -->
-  <section id="tab-dash">
+  <section id="tab-home">
     <div class="grid">
-      <div class="stat inv"><span>Total invested</span><b id="tInvested">—</b></div>
+      <div class="stat inv"><span>Total invested</span><b id="tInv">—</b></div>
       <div class="stat debt"><span>Total debt on me</span><b id="tDebt">—</b></div>
       <div class="stat"><span>Profit received</span><b id="tProfit">—</b></div>
-      <div class="stat"><span>My profit share</span><b id="tMyProfit">—</b></div>
+      <div class="stat"><span>My profit share</span><b id="tMine">—</b></div>
     </div>
-    <h2>What I owe — by person</h2>
-    <div id="debtList"></div>
-    <h2>Businesses</h2>
-    <div id="bizList"></div>
-    <p class="mut">Profit % for a business = profit received ÷ total invested in it. Each person's share = their invested amount × that %. Shares stay liquid (owed) until paid out or re-invested.</p>
-    <h2>Deposit pots</h2>
-    <div id="depositList"></div>
-    <h2>Fixed-term investments</h2>
-    <div id="fixedList"></div>
+    <div class="quick"><button onclick="quick('invest')">Money in</button><button onclick="quick('profit')">Profit</button><button onclick="quick('pay')">Paid out</button></div>
+    <h2>What I owe</h2><div id="oweList"></div>
+    <h2>Businesses</h2><div id="bizList"></div>
+    <div id="potsWrap" class="hidden"><h2>Deposit pots</h2><div id="pots"></div></div>
+    <div id="fixedWrap" class="hidden"><h2>Fixed-term investments</h2><div id="fixed"></div></div>
+    <p class="mut">Profit % = profit received ÷ invested. A person's share = their invested amount × that %. Shares stay owed until paid out or re-invested.</p>
   </section>
 
-  <!-- ADD -->
-  <section id="tab-add" class="hidden">
-    <h2 style="margin-top:4px">Add investment / savings</h2>
-    <div class="card">
-      <label>Date</label><input type="date" id="iDate">
-      <label>Business</label><select id="iBiz"></select>
-      <label>From (stakeholder)</label><select id="iStake"></select>
-      <label>Type</label><select id="iType" onchange="toggleModality()"><option value="Invested">Invested — goes into the business</option><option value="Savings">Savings — I just hold it (liquid)</option></select>
-      <label>Modality</label><select id="iMod" onchange="toggleModality()"><option value="Open">Open-ended — stays invested until withdrawn</option><option value="Fixed">Fixed-term — returns after a set time</option></select>
-      <div id="fixedFields" class="hidden">
-        <label>Term (months)</label><input type="number" id="iTerm" min="1" placeholder="e.g. 2">
-        <label>Expected profit at maturity (৳, optional)</label><input type="number" id="iFixedProfit" min="0" placeholder="e.g. 1000">
-      </div>
-      <label>Amount (৳)</label><input type="number" id="iAmt" min="1" placeholder="e.g. 5000">
-      <label>Transaction ID (proof)</label><input id="iTxn" placeholder="e.g. bKash / bank txn id">
-      <label>Note</label><input id="iNote" placeholder="Optional">
-      <button onclick="saveInvestment()">Save investment</button>
-      <p class="msg" id="iMsg"></p>
+  <section id="tab-add" class="hidden narrow">
+    <div id="addMenu">
+      <h2 style="margin-top:4px">What happened?</h2>
+      <div class="tiles" id="mainTiles"></div>
+      <h2>More</h2>
+      <div class="tiles" id="moreTiles"></div>
     </div>
-    <h2>Convert savings to investment</h2>
-    <div class="card">
-      <label>Date</label><input type="date" id="cDate">
-      <label>Whose savings</label><select id="cStake" onchange="updateConvAvail()"></select>
-      <p class="mut" id="convAvail"></p>
-      <label>Invest in business</label><select id="cBiz"></select>
-      <label>Amount to convert (৳)</label><input type="number" id="cAmt" min="1" placeholder="e.g. 2000">
-      <label>Transaction ID (proof)</label><input id="cTxn" placeholder="e.g. bKash / bank txn id">
-      <label>Note</label><input id="cNote" placeholder="Optional">
-      <button onclick="saveConvert()">Convert savings</button>
-      <p class="msg" id="cvMsg"></p>
-      <p class="mut">This moves money from liquid savings into the business: savings go down, invested goes up, and the total you owe stays the same. You cannot convert more than that person's available savings.</p>
-    </div>
-    <h2>Record a deposit</h2>
-    <div class="card">
-      <label>Date</label><input type="date" id="depDate">
-      <label>Business</label><select id="depBiz" onchange="updateDepPreview()"></select>
-      <label>Deposit pot</label><input id="depPot" value="Deposit" placeholder="e.g. Deposit">
-      <label>Fixed amount per person (৳)</label><input type="number" id="depAmt" min="1" placeholder="e.g. 2000" oninput="updateDepPreview()">
-      <label>Stakeholders (tick who deposits)</label>
-      <div id="depStakeList"></div>
-      <p class="mut" id="depPreview"></p>
-      <label>Note</label><input id="depNote" placeholder="Optional">
-      <button onclick="saveDeposit()">Record deposit</button>
-      <p class="msg" id="depMsg"></p>
-      <p class="mut">Each ticked person deposits the fixed amount. It is taken from their accumulated profit in this business first; any shortfall comes from their liquid savings, and the rest of their profit stays liquid.</p>
-    </div>
-    <h2>Withdraw investment</h2>
-    <div class="card">
-      <label>Date</label><input type="date" id="wDate">
-      <label>Stakeholder</label><select id="wStake" onchange="updateWithdrawMax()"></select>
-      <label>Business</label><select id="wBiz" onchange="updateWithdrawMax()"></select>
-      <p class="mut" id="wMax"></p>
-      <label>Amount to withdraw (৳)</label><input type="number" id="wAmt" min="1" placeholder="e.g. 5200">
-      <button class="small ghost" onclick="withdrawAll()" style="margin-bottom:10px">Withdraw everything invested</button>
-      <label>Transaction ID (proof)</label><input id="wTxn" placeholder="e.g. bKash / bank txn id">
-      <label>Note</label><input id="wNote" placeholder="Optional">
-      <button onclick="saveWithdrawal()">Withdraw investment</button>
-      <p class="msg" id="wMsg"></p>
-      <p class="mut">This returns invested principal to the stakeholder — part of it, or all of it. It reduces their invested amount in that business. It does not touch their liquid savings or profit; pay those out separately as a payment.</p>
-    </div>
-    <h2>Record monthly profit</h2>
-    <div class="card">
-      <label>Date</label><input type="date" id="pDate">
-      <label>Business</label><select id="pBiz" onchange="updateProfitBase()"></select>
-      <label>Profit belongs to</label><select id="pAlloc"></select>
-      <label>For which month</label><input type="month" id="pMonth">
-      <label>On which amount (৳)</label><input type="number" id="pOnAmt" min="0" placeholder="Invested amount this profit is on">
-      <label>Profit disbursed by business (৳)</label><input type="number" id="pAmt" min="1" placeholder="Total amount the business paid out">
-      <label>Transaction ID (proof)</label><input id="pTxn" placeholder="e.g. bKash / bank txn id">
-      <label>Note</label><input id="pNote" placeholder="e.g. November profit">
-      <button onclick="saveProfit()">Save profit</button>
-      <p class="msg" id="pMsg"></p>
-      <p class="mut">The app splits this by each person's invested share in that business and adds it to what you owe them.</p>
-    </div>
-    <h2>Record a payment</h2>
-    <div class="card">
-      <label>Date</label><input type="date" id="payDate">
-      <label>Direction</label>
-      <select id="payDir">
-        <option value="Out to stakeholder">Paid out — to a stakeholder (reduces my debt)</option>
-        <option value="Received from stakeholder">Received — from a stakeholder</option>
-        <option value="Received from business">Received — from a business</option>
-        <option value="Out to business">Paid out — to a business</option>
-      </select>
-      <label>Party / business</label><input id="payParty" placeholder="Person or business name">
-      <label>Business (if related)</label><select id="payBiz"></select>
-      <label>Amount (৳)</label><input type="number" id="payAmt" min="1" placeholder="e.g. 2000">
-      <label>Transaction ID (proof)</label><input id="payTxn" placeholder="Required for proof">
-      <label>Method</label><input id="payMethod" placeholder="bKash / Nagad / Bank / Cash">
-      <label>Note</label><input id="payNote" placeholder="e.g. November profit paid to Son">
-      <button onclick="savePayment()">Save payment</button>
-      <p class="msg" id="payMsg"></p>
-    </div>
+    <div id="addForm" class="hidden"></div>
   </section>
 
-  <!-- PROOF -->
-  <section id="tab-proof" class="hidden">
-    <h2 style="margin-top:4px">Payment proof</h2>
-    <div id="proofList"></div>
-    <h2>Profit history</h2>
-    <div id="profitHist"></div>
+  <section id="tab-hist" class="hidden narrow">
+    <div class="seg" style="margin-bottom:10px"><button id="hPay" onclick="hMode('pay')">Payments</button><button id="hProfit" onclick="hMode('profit')">Profits</button></div>
+    <input id="hq" placeholder="Search name, business or transaction ID" oninput="hist()" style="margin-bottom:10px">
+    <div class="card" id="histList"></div>
   </section>
 
-  <!-- MANAGE -->
-  <section id="tab-manage" class="hidden">
-    <h2 style="margin-top:4px">Add a business</h2>
-    <div class="card">
-      <input id="bName" placeholder="Business name">
-      <input id="bOwner" placeholder="Owner name (optional)">
-      <button onclick="saveBusiness()">Add business</button>
-      <p class="msg" id="bMsg"></p>
-    </div>
-    <h2>Add a stakeholder</h2>
-    <div class="card">
-      <input id="sName" placeholder="Name">
-      <input id="sRel" placeholder="Relation — e.g. Son, Wife">
-      <button onclick="saveStakeholder()">Add stakeholder</button>
-      <p class="msg" id="sMsg"></p>
-    </div>
+  <section id="tab-manage" class="hidden narrow">
+    <h2 style="margin-top:4px">Manage</h2>
+    <details class="card"><summary>Add a business</summary><div id="m_biz"></div></details>
+    <details class="card"><summary>Add a stakeholder</summary><div id="m_stake"></div></details>
     <div id="adminBox" class="hidden">
-      <h2>Users (admin only)</h2>
-      <div class="card" id="userList"></div>
-      <div class="card">
-        <h2 style="margin-top:0">Add a moderator</h2>
-        <input id="uEmail" type="email" placeholder="Moderator email">
-        <input id="uPw" type="password" placeholder="Password (min 6 characters)">
-        <button onclick="saveUser()">Add moderator</button>
-        <p class="msg" id="uMsg"></p>
-      </div>
+      <details class="card"><summary>Users (admin)</summary><div id="userList"></div><h2 style="font-size:14px">Add a moderator</h2><div id="m_user"></div></details>
     </div>
-    <h2>Change my password</h2>
-    <div class="card">
-      <input id="cOld" type="password" placeholder="Current password">
-      <input id="cNew" type="password" placeholder="New password (min 6 characters)">
-      <button onclick="savePw()">Change password</button>
-      <p class="msg" id="cMsg"></p>
-    </div>
+    <details class="card"><summary>Change my password</summary><div id="m_pw"></div></details>
   </section>
 </main>
 
 <nav id="nav" class="hidden">
-  <button data-tab="dash" class="on" onclick="showTab('dash')">Dashboard</button>
-  <button data-tab="add" onclick="showTab('add')">Add</button>
-  <button data-tab="proof" onclick="showTab('proof')">Proof</button>
-  <button data-tab="manage" onclick="showTab('manage')">Manage</button>
+  <button data-tab="home" class="on" onclick="go('home')">Home</button>
+  <button data-tab="add" onclick="go('add')">Add</button>
+  <button data-tab="hist" onclick="go('hist')">History</button>
+  <button data-tab="manage" onclick="go('manage')">Manage</button>
 </nav>
 </div>
 
 <script>
-var store = { get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set: function(k,v){ try { localStorage.setItem(k,v); } catch(e){} }, del: function(k){ try { localStorage.removeItem(k); } catch(e){} } };
-var token = store.get('dit_token') || '';
-var DATA = null;
-function tk(n){ return '৳' + Number(n||0).toLocaleString('en-IN', {maximumFractionDigits: 0}); }
-function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-function today(){ return new Date().toISOString().slice(0,10); }
-function show(el, on){ document.getElementById(el).classList.toggle('hidden', !on); }
-// The Apps Script web app URL — the JSON API this page talks to.
-// After pasting Code.gs into Apps Script and deploying a new version,
-// put the deployed /exec URL here. The current live one is already set.
-var WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzS2ROP-Gd-ORtywi9R72rPdbxCgp70mOkvhkdSA9wAPtZtrBig7zEwWdlekr5kKlOa/exec';
+// The Apps Script web app that serves the JSON API (unchanged).
+const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzS2ROP-Gd-ORtywi9R72rPdbxCgp70mOkvhkdSA9wAPtZtrBig7zEwWdlekr5kKlOa/exec';
 
-// Same run(fn, args, ok, fail) as before, but over fetch() instead of
-// the Apps Script client library — that library only exists when Apps
-// Script serves the page itself, so it cannot work from GitHub Pages.
-// Calls go as GET ?fn=...&args=... (a plain GET avoids the CORS
-// preflight and survives the /exec redirect); the server answers
-// { ok: true, result: ... } or { ok: false, error: ... }.
-function run(fn, args, ok, fail){
-  var onFail = fail || function(m){ alert(m); };
-  var url = WEB_APP_URL + '?fn=' + encodeURIComponent(fn) + '&args=' + encodeURIComponent(JSON.stringify(args || []));
+const $ = i => document.getElementById(i);
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+  del: k => { try { localStorage.removeItem(k); } catch (e) {} }
+};
+let token = store.get('dit_token') || '', DATA = null, pending = 0, hm = 'pay', managed = false;
+const tk = n => '৳' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p2 = n => (n < 10 ? '0' : '') + n;
+// Local date (the old toISOString version gave yesterday's date after midnight in Bangladesh).
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const stk = n => DATA.stakeholders.find(s => s.name === n);
+const held = (n, b) => { const s = stk(n); return (s && s.investedByBiz && s.investedByBiz[b]) || 0; };
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmtMonth = v => { const m = String(v || '').match(/^(\d{4})-(\d{2})$/); return m ? MON[+m[2] - 1] + ' ' + m[1] : (v || '—'); };
+const METH = ['bKash', 'Nagad', 'Bank', 'Cash'];
+
+function busy(n) { pending += n; $('busy').classList.toggle('on', pending > 0); }
+function toast(m, bad) {
+  const t = $('toast'); t.textContent = m; t.className = 'on' + (bad ? ' bad' : '');
+  clearTimeout(toast.h); toast.h = setTimeout(() => { t.className = ''; }, bad ? 6000 : 2500);
+}
+
+// Calls the Apps Script JSON API: GET ?fn=...&args=...  ->  { ok, result | error }
+function run(fn, args, ok, fail) {
+  const bad = fail || (m => toast(m, 1));
+  const url = WEB_APP_URL + '?fn=' + encodeURIComponent(fn) + '&args=' + encodeURIComponent(JSON.stringify(args || []));
+  busy(1);
   fetch(url)
-    .then(function(res){ return res.json(); })
-    .then(function(out){
-      if (out.ok) { if (ok) ok(out.result); }
-      else onFail(out.error || 'Something went wrong.');
-    })
-    .catch(function(e){ onFail(e.message || 'Something went wrong.'); });
+    .then(r => r.text(), () => { throw new Error('Could not reach the server. If you were saving, check History before trying again.'); })
+    .then(t => { try { return JSON.parse(t); } catch (e) { throw new Error('The server sent an unexpected reply. Wait a moment and try again.'); } })
+    .then(o => { if (o.ok) { if (ok) ok(o.result); } else bad(o.error || 'Something went wrong.'); })
+    .catch(e => bad(e.message))
+    .finally(() => busy(-1));
 }
-function doLogin(){
-  var email = document.getElementById('lemail').value.trim();
-  var pw = document.getElementById('lpw').value;
-  if(!email || !pw){ document.getElementById('loginMsg').textContent = 'Enter your email and password.'; return; }
-  run('login', [email, pw], function(r){
-    if(!r.ok){ document.getElementById('loginMsg').textContent = r.error; return; }
-    token = r.token; store.set('dit_token', token);
-    document.getElementById('lpw').value = '';
-    load();
-  });
+
+/* ---------- Login ---------- */
+function doLogin() {
+  const email = $('lemail').value.trim(), pw = $('lpw').value;
+  if (!email || !pw) { $('loginMsg').textContent = 'Enter your email and password.'; return; }
+  $('loginMsg').textContent = '';
+  run('login', [email, pw], r => {
+    if (!r.ok) { $('loginMsg').textContent = r.error; return; }
+    token = r.token; store.set('dit_token', token); $('lpw').value = ''; load();
+  }, m => { $('loginMsg').textContent = m; });
 }
-function doLogout(){
-  if(token) run('logout', [token], function(){});
-  token = ''; store.del('dit_token');
+function doLogout() {
+  if (token) run('logout', [token], () => {});
+  token = ''; DATA = null; store.del('dit_token');
   show('loginView', true); show('mainView', false); show('nav', false);
 }
-function showTab(t){
-  ['dash','add','proof','manage'].forEach(function(x){ show('tab-'+x, x===t); });
-  document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab===t); });
+$('lpw').onkeydown = e => { if (e.key === 'Enter') doLogin(); };
+
+/* ---------- Navigation ---------- */
+function go(t) {
+  ['home', 'add', 'hist', 'manage'].forEach(x => show('tab-' + x, x === t));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  window.scrollTo(0, 0);
 }
-function fillSelect(id, items, first){
-  var el = document.getElementById(id);
-  el.innerHTML = items.map(function(x){ return '<option value="'+esc(x)+'">'+esc(x)+'</option>'; }).join('');
-  if(first) el.innerHTML = '<option value="">'+esc(first)+'</option>' + el.innerHTML;
-}
-function load(){
-  if(!token){ show('loginView', true); show('mainView', false); show('nav', false); return; }
-  run('getData', [token], function(d){
-    DATA = d;
-    show('loginView', false); show('mainView', true); show('nav', true);
-    document.getElementById('whoPill').textContent = d.me.email + ' · ' + d.me.role;
-    document.getElementById('tInvested').textContent = tk(d.totals.invested);
-    document.getElementById('tDebt').textContent = tk(d.totals.debt);
-    document.getElementById('tProfit').textContent = tk(d.totals.profit);
-    document.getElementById('tMyProfit').textContent = tk(d.totals.myProfit);
-    var names = d.stakeholders.map(function(s){ return s.name; });
-    var biz = d.businesses.map(function(b){ return b.name; });
-    fillSelect('iBiz', biz); fillSelect('pBiz', biz); fillSelect('payBiz', biz, '— none —');
-    fillSelect('iStake', names); fillSelect('cStake', names); fillSelect('cBiz', biz);
-    fillSelect('depBiz', biz); fillSelect('wStake', names); fillSelect('wBiz', biz);
-    fillSelect('pAlloc', names, 'Split by invested share (usual)');
-    ['iDate','pDate','payDate','cDate','depDate','wDate'].forEach(function(id){ var el=document.getElementById(id); if(!el.value) el.value = today(); });
-    document.getElementById('depStakeList').innerHTML = d.stakeholders.map(function(s){
-      return '<label style="display:block;font-size:14px;color:var(--ink);margin-bottom:6px"><input type="checkbox" class="depStake" value="'+esc(s.name)+'" onchange="updateDepPreview()" style="width:auto;margin-right:8px">'+esc(s.name)+(s.isSelf?' (you)':'')+'</label>';
-    }).join('');
-    document.getElementById('debtList').innerHTML = d.stakeholders.filter(function(s){ return !s.isSelf; }).map(function(s){
-      return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>'+esc(s.name)+'</b><span class="badge red">Owe '+tk(s.total)+'</span></div>'
-      + '<div class="rowline"><span>Invested (still held)</span><b>'+tk(s.investedLeft)+'</b></div>'
-      + '<div class="rowline"><span>Liquid — savings + profit − paid out</span><b>'+tk(s.liquid)+'</b></div>'
-      + '<div class="mut">Savings '+tk(s.savings)+' · Profit share '+tk(s.profit)+' · Paid out '+tk(s.payouts)+'</div></div>';
-    }).join('') || '<p class="mut">No other stakeholders yet.</p>';
-    document.getElementById('bizList').innerHTML = d.businesses.map(function(b){
-      return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>'+esc(b.name)+'</b><span class="badge">'+b.pct.toFixed(1)+'% profit</span></div>'
-      + '<div class="rowline"><span>Invested</span><b>'+tk(b.invested)+'</b></div>'
-      + '<div class="rowline"><span>Profit received</span><b>'+tk(b.profit)+'</b></div>'
-      + '<div class="mut">'+esc(b.owner||'')+(b.startDate?' · from '+esc(b.startDate):'')+'</div></div>';
-    }).join('') || '<p class="mut">No businesses yet.</p>';
-    document.getElementById('depositList').innerHTML = (d.depositPots||[]).map(function(p){
-      return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>'+esc(p.name)+'</b><span class="badge">Total '+tk(p.total)+'</span></div>'
-      + p.members.map(function(m){ return '<div class="rowline"><span>'+esc(m.name)+'</span><b>'+tk(m.amount)+' · '+m.pct.toFixed(1)+'%</b></div>'; }).join('') + '</div>';
-    }).join('') || '<p class="mut">Nothing deposited yet.</p>';
-    document.getElementById('fixedList').innerHTML = (d.fixedTerms||[]).map(function(f){
-      var badge = f.status === 'Matured' ? '<span class="badge amber">Matured</span>' : (f.status === 'Closed' ? '<span class="badge">Closed</span>' : '<span class="badge green">Active</span>');
-      return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>'+esc(f.stakeholder)+' · '+esc(f.business)+'</b>'+badge+'</div>'
-      + '<div class="rowline"><span>Amount</span><b>'+tk(f.amount)+'</b></div>'
-      + '<div class="rowline"><span>Term</span><b>'+f.termMonths+' months</b></div>'
-      + '<div class="rowline"><span>Matures on</span><b>'+esc(f.maturesOn||'—')+'</b></div>'
-      + '<div class="rowline"><span>Expected profit</span><b>'+(f.fixedProfit?tk(f.fixedProfit):'—')+'</b></div></div>';
-    }).join('') || '<p class="mut">No fixed-term investments. Open-ended investments stay invested until withdrawn.</p>';
-    document.getElementById('proofList').innerHTML = d.payments.length ? '<div class="card"><table><tr><th>Date</th><th>What</th><th>Amount</th><th>Txn ID</th></tr>'
-      + d.payments.map(function(p){
-        return '<tr><td>'+esc(p.date)+'</td><td>'+esc(p.direction)+'<br><b>'+esc(p.party)+'</b>'+(p.business?' · '+esc(p.business):'')+(p.method?'<br><span class="mut">'+esc(p.method)+'</span>':'')+(p.note?'<br><span class="mut">'+esc(p.note)+'</span>':'')+'</td><td>'+tk(p.amount)+'</td><td>'+(p.txn?'<span class="txn">'+esc(p.txn)+'</span>':'—')+'</td></tr>';
-      }).join('') + '</table></div>' : '<p class="mut">No payments recorded yet.</p>';
-    document.getElementById('profitHist').innerHTML = d.profits.length ? '<div class="card"><table><tr><th>Date</th><th>Business</th><th>Amount</th><th>Month</th><th>On amount</th><th>Txn ID</th></tr>'
-      + d.profits.map(function(p){ return '<tr><td>'+esc(p.date)+'</td><td>'+esc(p.business)+'</td><td>'+tk(p.amount)+'</td><td>'+esc(fmtMonth(p.forMonth))+'</td><td>'+(p.onAmount?tk(p.onAmount):'—')+'</td><td>'+(p.txn?'<span class="txn">'+esc(p.txn)+'</span>':'—')+'</td></tr>'; }).join('') + '</table></div>' : '<p class="mut">No profit recorded yet.</p>';
-    show('adminBox', d.me.role === 'Admin');
-    if(d.me.role === 'Admin'){
-      document.getElementById('userList').innerHTML = d.users.map(function(u){
-        return '<div class="rowline"><span>'+esc(u.email)+'</span><b>'+esc(u.role)+'</b></div>';
-      }).join('');
+function quick(k) { go('add'); openForm(k); }
+
+/* ---------- Forms (one small config per form; one renderer for all) ---------- */
+// t: who | other (not me) | biz | sel | seg | num | text | date | month | email | pw | multi | hid
+// req: required · adv: tucked under "More details" · if: show only when true
+// max/ml: shows a "use" shortcut for the largest sensible amount · hint: extra live text
+const F_DATE = { k: 'date', l: 'Date', t: 'date', adv: 1, d: today };
+const F_NOTE = { k: 'note', l: 'Note', t: 'text', adv: 1 };
+const F_TXN = { k: 'txn', l: 'Transaction ID', t: 'text', ph: 'bKash / bank transaction ID' };
+const F_BIZ = { k: 'business', l: 'Business', t: 'biz', req: 1 };
+const FORMS = {
+  invest: { i: '💰', t: 'Money in', s: 'Someone gave you money', fn: 'addInvestment',
+    pre: v => { if (v.type !== 'Invested') v.modality = 'Open'; },
+    f: [
+      { k: 'stakeholder', l: 'From', t: 'who', req: 1, ph: 'Choose person' },
+      F_BIZ,
+      { k: 'amount', l: 'Amount (৳)', t: 'num', req: 1, ph: 'e.g. 5000' },
+      { k: 'type', l: 'Use', t: 'seg', o: [['Invested', 'Invest in business'], ['Savings', 'Just hold (liquid)']], d: 'Invested' },
+      F_TXN,
+      { k: 'modality', l: 'Kind', t: 'seg', o: [['Open', 'Open-ended'], ['Fixed', 'Fixed-term']], d: 'Open', adv: 1, if: v => v.type === 'Invested' },
+      { k: 'termMonths', l: 'Term (months)', t: 'num', req: 1, adv: 1, if: v => v.type === 'Invested' && v.modality === 'Fixed' },
+      { k: 'fixedProfit', l: 'Expected profit at maturity (৳, optional)', t: 'num', adv: 1, if: v => v.type === 'Invested' && v.modality === 'Fixed' },
+      F_DATE, F_NOTE
+    ] },
+  profit: { i: '📈', t: 'Profit received', s: 'A business paid out profit', fn: 'addProfit',
+    pre: v => { if (!v.onAmount) { const b = DATA.businesses.find(x => x.name === v.business); if (b) v.onAmount = b.invested; } },
+    f: [
+      F_BIZ,
+      { k: 'amount', l: 'Profit paid by the business (৳)', t: 'num', req: 1, ph: 'Total amount paid out' },
+      { k: 'forMonth', l: 'For month', t: 'month', d: () => today().slice(0, 7) },
+      F_TXN,
+      { k: 'allocateTo', l: 'Profit belongs to', t: 'who', ph: 'Split by invested share (usual)', adv: 1 },
+      { k: 'onAmount', l: 'On which amount (৳)', t: 'num', adv: 1, ph: 'Auto: current invested total' },
+      F_DATE, F_NOTE
+    ] },
+  pay: { i: '💸', t: 'I paid someone', s: 'Pay out to a person — reduces what I owe', fn: 'addPayment',
+    pre: v => store.set('dit_method', v.method),
+    f: [
+      { k: 'direction', t: 'hid', d: 'Out to stakeholder' },
+      { k: 'party', l: 'Paid to', t: 'other', req: 1, ph: 'Choose person' },
+      { k: 'amount', l: 'Amount (৳)', t: 'num', req: 1, ph: 'e.g. 2000', ml: 'Liquid owed', max: v => { const s = stk(v.party); return s ? s.liquid : 0; } },
+      { k: 'method', l: 'Method', t: 'seg', o: METH, d: store.get('dit_method') || 'bKash' },
+      { k: 'txn', l: 'Transaction ID', t: 'text', ph: 'Leave blank for cash' },
+      F_DATE, F_NOTE
+    ] },
+  out: { i: '↩️', t: 'Withdraw investment', s: 'Return invested principal to a person', fn: 'withdrawInvestment',
+    f: [
+      { k: 'stakeholder', l: 'Who', t: 'who', req: 1, ph: 'Choose person' },
+      F_BIZ,
+      { k: 'amount', l: 'Amount (৳)', t: 'num', req: 1, ml: 'Invested', max: v => held(v.stakeholder, v.business) },
+      F_TXN, F_DATE, F_NOTE
+    ],
+    note: 'Only reduces invested principal. Pay savings or profit out separately with "I paid someone".' },
+  conv: { i: '🔁', t: 'Savings → investment', s: 'Move held savings into a business', fn: 'convertSavings',
+    f: [
+      { k: 'stakeholder', l: 'Whose savings', t: 'who', req: 1, ph: 'Choose person' },
+      F_BIZ,
+      { k: 'amount', l: 'Amount (৳)', t: 'num', req: 1, ml: 'Savings available', max: v => { const s = stk(v.stakeholder); return s ? s.savingsAvailable : 0; } },
+      F_TXN, F_DATE, F_NOTE
+    ],
+    note: 'Savings go down, invested goes up, total owed stays the same.' },
+  dep: { i: '🏦', t: 'Deposit pot', s: 'Fixed amount per person into a pot', fn: 'addDeposit', ok: 'Deposit recorded',
+    f: [
+      F_BIZ,
+      { k: 'amount', l: 'Fixed amount per person (৳)', t: 'num', req: 1, ph: 'e.g. 2000' },
+      { k: 'stakeholders', l: 'Who deposits', t: 'multi', req: 1,
+        hint: v => (v.stakeholders || []).map(n => {
+          const s = stk(n), a = +v.amount || 0, pa = (s.profitByBiz && s.profitByBiz[v.business]) || 0, fp = Math.min(pa, a);
+          return esc(n) + ': profit ' + tk(pa) + ', liquid ' + tk(s.liquid) + (a ? ' — ' + tk(fp) + ' from profit + ' + tk(a - fp) + ' from savings' : '');
+        }).join('<br>') },
+      { k: 'pot', l: 'Pot name', t: 'text', d: 'Deposit', adv: 1 },
+      F_DATE, F_NOTE
+    ],
+    note: 'Taken from each person\'s profit in this business first, then their liquid savings.' },
+  proof: { i: '🧾', t: 'Other payment proof', s: 'Proof only — does not change totals', fn: 'addPayment',
+    f: [
+      { k: 'direction', l: 'What', t: 'sel', o: ['Received from stakeholder', 'Received from business', 'Out to business'], req: 1 },
+      { k: 'party', l: 'Person or business', t: 'text', req: 1 },
+      F_BIZ,
+      { k: 'amount', l: 'Amount (৳)', t: 'num', req: 1 },
+      { k: 'method', l: 'Method', t: 'seg', o: METH, d: store.get('dit_method') || 'bKash' },
+      F_TXN, F_DATE, F_NOTE
+    ] },
+  biz: { t: 'Add a business', fn: 'addBusiness', ok: 'Business added',
+    f: [{ k: 'name', l: 'Business name', t: 'text', req: 1 }, { k: 'owner', l: 'Owner (optional)', t: 'text' }] },
+  stake: { t: 'Add a stakeholder', fn: 'addStakeholder', ok: 'Stakeholder added',
+    f: [{ k: 'name', l: 'Name', t: 'text', req: 1 }, { k: 'relation', l: 'Relation (e.g. Son, Wife)', t: 'text' }] },
+  user: { t: 'Add a moderator', fn: 'addUser', ok: 'Moderator added', args: v => [v.email, v.pw, 'Moderator'],
+    f: [{ k: 'email', l: 'Email', t: 'email', req: 1 }, { k: 'pw', l: 'Password (min 6 characters)', t: 'pw', req: 1 }] },
+  pw: { t: 'Change password', fn: 'changePassword', ok: 'Password changed', args: v => [v.opw, v.npw],
+    f: [{ k: 'opw', l: 'Current password', t: 'pw', req: 1 }, { k: 'npw', l: 'New password (min 6 characters)', t: 'pw', req: 1 }] }
+};
+
+function renderForm(box, key, done) {
+  const F = FORMS[key], V = {}, st = DATA.stakeholders, bz = DATA.businesses;
+  if (F.f.some(f => f.t === 'biz') && !bz.length) { box.innerHTML = '<p class="mut">Add a business first (Manage tab).</p>'; return; }
+  const fh = f => {
+    if (f.t === 'hid' || (f.t === 'biz' && bz.length < 2)) return '';
+    const k = ' data-k="' + f.k + '"';
+    let h = '<div class="fld" data-w="' + f.k + '"><label>' + esc(f.l) + '</label>';
+    if (f.t === 'who' || f.t === 'other' || f.t === 'biz' || f.t === 'sel') {
+      const o = f.t === 'who' ? st.map(s => s.name) : f.t === 'other' ? st.filter(s => !s.isSelf).map(s => s.name) : f.t === 'biz' ? bz.map(b => b.name) : f.o;
+      h += '<select' + k + '>' + (f.ph ? '<option value="">' + esc(f.ph) + '</option>' : '') + o.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('') + '</select>';
+    } else if (f.t === 'seg') {
+      h += '<div class="seg">' + f.o.map(x => { x = [].concat(x); return '<button type="button" data-sk="' + f.k + '" data-v="' + esc(x[0]) + '">' + esc(x[1] || x[0]) + '</button>'; }).join('') + '</div>';
+    } else if (f.t === 'multi') {
+      h += st.map(s => '<label class="chk"><input type="checkbox" data-m="' + f.k + '" value="' + esc(s.name) + '"> ' + esc(s.name) + '</label>').join('');
+    } else {
+      h += '<input' + k + ' type="' + ({ num: 'number', pw: 'password' }[f.t] || f.t) + '"' + (f.t === 'num' ? ' min="0" step="any" inputmode="decimal"' : '') + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : '') + (f.t === 'pw' ? ' autocomplete="new-password"' : '') + '>';
     }
-    updateConvAvail();
-    updateDepPreview();
-    updateProfitBase();
-    updateWithdrawMax();
-  }, function(m){ if(m.indexOf('Session expired')>=0){ doLogout(); } else { alert(m); } });
-}
-function msg(id, text, ok){
-  var el = document.getElementById(id); el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err');
-}
-function toggleModality(){
-  var isFixed = document.getElementById('iMod').value === 'Fixed' && document.getElementById('iType').value === 'Invested';
-  document.getElementById('fixedFields').classList.toggle('hidden', !isFixed);
-}
-function updateWithdrawMax(){
-  var name = document.getElementById('wStake').value;
-  var biz = document.getElementById('wBiz').value;
-  var s = (DATA.stakeholders||[]).filter(function(x){ return x.name===name; })[0];
-  var held = (s && s.investedByBiz && s.investedByBiz[biz]) || 0;
-  document.getElementById('wMax').textContent = s ? ('Invested by '+name+' in '+biz+': '+tk(held)) : '';
-}
-function withdrawAll(){
-  var name = document.getElementById('wStake').value;
-  var biz = document.getElementById('wBiz').value;
-  var s = (DATA.stakeholders||[]).filter(function(x){ return x.name===name; })[0];
-  var held = (s && s.investedByBiz && s.investedByBiz[biz]) || 0;
-  document.getElementById('wAmt').value = Math.round(held);
-}
-function saveWithdrawal(){
-  run('withdrawInvestment', [token, {date:document.getElementById('wDate').value, stakeholder:document.getElementById('wStake').value, business:document.getElementById('wBiz').value, amount:document.getElementById('wAmt').value, txn:document.getElementById('wTxn').value, note:document.getElementById('wNote').value}],
-    function(){ msg('wMsg','Withdrawal recorded — invested reduced.',true); document.getElementById('wAmt').value=''; document.getElementById('wTxn').value=''; document.getElementById('wNote').value=''; load(); },
-    function(m){ msg('wMsg', m, false); });
-}
-function saveInvestment(){
-  run('addInvestment', [token, {date:document.getElementById('iDate').value, business:document.getElementById('iBiz').value, stakeholder:document.getElementById('iStake').value, type:document.getElementById('iType').value, amount:document.getElementById('iAmt').value, txn:document.getElementById('iTxn').value, note:document.getElementById('iNote').value, modality:document.getElementById('iMod').value, termMonths:document.getElementById('iTerm').value, fixedProfit:document.getElementById('iFixedProfit').value}],
-    function(){ msg('iMsg','Saved.',true); document.getElementById('iAmt').value=''; document.getElementById('iTxn').value=''; document.getElementById('iNote').value=''; document.getElementById('iTerm').value=''; document.getElementById('iFixedProfit').value=''; load(); },
-    function(m){ msg('iMsg', m, false); });
-}
-function updateConvAvail(){
-  var name = document.getElementById('cStake').value;
-  var s = (DATA.stakeholders||[]).filter(function(x){ return x.name===name; })[0];
-  document.getElementById('convAvail').textContent = s ? ('Available savings for '+name+': '+tk(s.savingsAvailable)) : '';
-}
-function saveConvert(){
-  run('convertSavings', [token, {date:document.getElementById('cDate').value, stakeholder:document.getElementById('cStake').value, business:document.getElementById('cBiz').value, amount:document.getElementById('cAmt').value, txn:document.getElementById('cTxn').value, note:document.getElementById('cNote').value}],
-    function(){ msg('cvMsg','Converted — savings down, invested up.',true); document.getElementById('cAmt').value=''; document.getElementById('cTxn').value=''; document.getElementById('cNote').value=''; load(); },
-    function(m){ msg('cvMsg', m, false); });
-}
-function depSelected(){
-  return Array.prototype.slice.call(document.querySelectorAll('.depStake:checked')).map(function(c){ return c.value; });
-}
-function updateDepPreview(){
-  var biz = document.getElementById('depBiz').value;
-  var amt = Number(document.getElementById('depAmt').value || 0);
-  var lines = depSelected().map(function(name){
-    var s = (DATA.stakeholders||[]).filter(function(x){ return x.name===name; })[0];
-    if(!s) return '';
-    var pa = (s.profitByBiz && s.profitByBiz[biz]) || 0;
-    var extra = amt > 0 ? (pa >= amt ? ' — covers the full deposit from profit, ৳' + Math.round(pa - amt) + ' stays liquid' : ' — ৳' + Math.round(pa) + ' from profit, ৳' + Math.round(amt - pa) + ' from savings') : '';
-    return name + ': profit in ' + biz + ' ৳' + Math.round(pa) + ', liquid ৳' + Math.round(s.liquid) + extra;
+    return h + '<div class="hint"></div></div>';
+  };
+  const main = F.f.filter(f => !f.adv).map(fh).join(''), adv = F.f.filter(f => f.adv).map(fh).join('');
+  box.innerHTML = main + (adv ? '<details class="more"><summary>More details</summary>' + adv + '</details>' : '') +
+    '<button type="button" data-go></button>' + (F.note ? '<p class="mut" style="margin-top:10px">' + esc(F.note) + '</p>' : '') + '<p class="msg"></p>';
+  const btn = box.querySelector('[data-go]'), msg = box.querySelector('.msg');
+  F.f.forEach(f => { V[f.k] = f.t === 'multi' ? [] : typeof f.d === 'function' ? f.d() : (f.d != null ? f.d : ''); });
+  box.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    if (el.tagName === 'SELECT') { el.value = V[k]; if (el.selectedIndex < 0) el.selectedIndex = 0; V[k] = el.value; }
+    else el.value = V[k];
   });
-  document.getElementById('depPreview').textContent = lines.join('  •  ');
+  F.f.forEach(f => { if (f.t === 'biz') V[f.k] = bz[0].name; });
+
+  const sync = () => {
+    box.querySelectorAll('[data-sk]').forEach(b => b.classList.toggle('on', V[b.dataset.sk] === b.dataset.v));
+    F.f.forEach(f => {
+      const w = box.querySelector('[data-w="' + f.k + '"]'); if (!w) return;
+      if (f.if) w.classList.toggle('hidden', !f.if(V));
+      let h = '';
+      if (f.max) { const m = f.max(V); if (m > 0) h += esc(f.ml) + ': <b>' + tk(m) + '</b> <a data-max="' + f.k + '">use</a>'; }
+      if (f.hint) h += f.hint(V);
+      w.querySelector('.hint').innerHTML = h;
+    });
+    btn.textContent = 'Save' + (+V.amount > 0 ? ' ' + tk(V.amount) : '');
+  };
+  const check = () => {
+    for (const f of F.f) {
+      if (!f.req || (f.if && !f.if(V))) continue;
+      const x = V[f.k];
+      if (f.t === 'multi' ? !x.length : f.t === 'num' ? !(+x > 0) : !String(x).trim()) return 'Please fill in: ' + f.l;
+    }
+    return '';
+  };
+  const submit = () => {
+    const err = check(); if (err) { msg.textContent = err; msg.className = 'msg err'; return; }
+    if (F.pre) F.pre(V);
+    btn.disabled = true; btn.textContent = 'Saving…'; msg.textContent = '';
+    run(F.fn, [token].concat(F.args ? F.args(V) : [V]),
+      () => { toast(F.ok || 'Saved'); done(); load(); },
+      m => { if (/Session expired/.test(m)) { doLogout(); return; } btn.disabled = false; sync(); msg.textContent = m; msg.className = 'msg err'; });
+  };
+  box.oninput = box.onchange = e => {
+    const t = e.target;
+    if (t.dataset.m) V[t.dataset.m] = Array.prototype.map.call(box.querySelectorAll('[data-m]:checked'), c => c.value);
+    else if (t.dataset.k) V[t.dataset.k] = t.value;
+    sync();
+  };
+  box.onclick = e => {
+    const t = e.target;
+    if (t.dataset.sk) { V[t.dataset.sk] = t.dataset.v; sync(); }
+    else if (t.dataset.max) {
+      const f = F.f.find(x => x.k === t.dataset.max), m = Math.floor(f.max(V) * 100) / 100;
+      V[f.k] = m; box.querySelector('[data-k="' + f.k + '"]').value = m; sync();
+    } else if (t.dataset.go !== undefined && !btn.disabled) submit();
+  };
+  sync();
 }
-function saveDeposit(){
-  var names = depSelected();
-  run('addDeposit', [token, {date:document.getElementById('depDate').value, business:document.getElementById('depBiz').value, pot:document.getElementById('depPot').value, amount:document.getElementById('depAmt').value, stakeholders:names, note:document.getElementById('depNote').value}],
-    function(r){
-      var txt = (r.summary||[]).map(function(x){ return x.name + ': ৳' + Math.round(x.amount) + ' (profit ৳' + Math.round(x.fromProfit) + ' + savings ৳' + Math.round(x.fromSavings) + ')'; }).join('; ');
-      msg('depMsg','Deposit recorded. ' + txt, true);
-      document.getElementById('depAmt').value=''; document.getElementById('depNote').value='';
-      document.querySelectorAll('.depStake').forEach(function(c){ c.checked = false; });
-      load();
-    },
-    function(m){ msg('depMsg', m, false); });
+
+function openForm(k) {
+  const F = FORMS[k];
+  show('addMenu', false); show('addForm', true);
+  $('addForm').innerHTML = '<button class="ghost small" onclick="closeForm()">← Back</button><h2>' + F.i + ' ' + esc(F.t) + '</h2><div class="card" id="fbox"></div>';
+  renderForm($('fbox'), k, () => { closeForm(); go('home'); });
+  window.scrollTo(0, 0);
 }
-function fmtMonth(v){ var m = String(v||'').match(/^(\d{4})-(\d{2})$/); if(!m) return v||'—'; var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return months[Number(m[2])-1]+' '+m[1]; }
-function updateProfitBase(){
-  var biz = document.getElementById('pBiz').value;
-  var b = (DATA.businesses||[]).filter(function(x){ return x.name===biz; })[0];
-  var el = document.getElementById('pOnAmt');
-  if(b && !el.value) el.value = b.invested;
+function closeForm() { show('addForm', false); show('addMenu', true); }
+
+/* ---------- Data + screens ---------- */
+function load() {
+  if (!token) { show('loginView', true); show('mainView', false); show('nav', false); return; }
+  run('getData', [token], d => { DATA = d; render(); },
+    m => { if (/Session expired/.test(m)) doLogout(); else toast(m, 1); });
 }
-function saveProfit(){
-  run('addProfit', [token, {date:document.getElementById('pDate').value, business:document.getElementById('pBiz').value, amount:document.getElementById('pAmt').value, txn:document.getElementById('pTxn').value, note:document.getElementById('pNote').value, forMonth:document.getElementById('pMonth').value, onAmount:document.getElementById('pOnAmt').value, allocateTo:document.getElementById('pAlloc').value}],
-    function(){ msg('pMsg','Saved — profit shares updated.',true); document.getElementById('pAmt').value=''; document.getElementById('pTxn').value=''; document.getElementById('pNote').value=''; document.getElementById('pMonth').value=''; document.getElementById('pOnAmt').value=''; load(); },
-    function(m){ msg('pMsg', m, false); });
+
+function render() {
+  const d = DATA, T = d.totals;
+  show('loginView', false); show('mainView', true); show('nav', true);
+  $('whoPill').textContent = d.me.email + ' · ' + d.me.role;
+  $('tInv').textContent = tk(T.invested); $('tDebt').textContent = tk(T.debt);
+  $('tProfit').textContent = tk(T.profit); $('tMine').textContent = tk(T.myProfit);
+  const row = (l, v) => '<div class="rl"><span>' + l + '</span><b>' + tk(v) + '</b></div>';
+  $('oweList').innerHTML = d.stakeholders.filter(s => !s.isSelf).map(s =>
+    '<details class="card"><summary><span>' + esc(s.name) + '</span><span class="badge red">Owe ' + tk(s.total) + '</span></summary>' +
+    row('Invested (still held)', s.investedLeft) + row('Liquid (savings + profit − paid out)', s.liquid) +
+    '<div class="mut">Savings ' + tk(s.savings) + ' · Profit share ' + tk(s.profit) + ' · Paid out ' + tk(s.payouts) + '</div></details>'
+  ).join('') || '<p class="mut">No other stakeholders yet.</p>';
+  $('bizList').innerHTML = d.businesses.map(b =>
+    '<div class="card"><div style="display:flex;justify-content:space-between;gap:10px"><b>' + esc(b.name) + '</b><span class="badge">' + b.pct.toFixed(1) + '% profit</span></div>' +
+    row('Invested', b.invested) + row('Profit received', b.profit) +
+    '<div class="mut">' + esc(b.owner || '') + (b.startDate ? ' · from ' + esc(b.startDate) : '') + '</div></div>'
+  ).join('') || '<p class="mut">No businesses yet. Add one in Manage.</p>';
+  const pots = d.depositPots || [], fx = d.fixedTerms || [];
+  show('potsWrap', pots.length > 0); show('fixedWrap', fx.length > 0);
+  $('pots').innerHTML = pots.map(p =>
+    '<div class="card"><div style="display:flex;justify-content:space-between"><b>' + esc(p.name) + '</b><span class="badge">Total ' + tk(p.total) + '</span></div>' +
+    p.members.map(m => '<div class="rl"><span>' + esc(m.name) + '</span><b>' + tk(m.amount) + ' · ' + m.pct.toFixed(1) + '%</b></div>').join('') + '</div>').join('');
+  $('fixed').innerHTML = fx.map(f => {
+    const b = f.status === 'Matured' ? 'amber' : f.status === 'Closed' ? '' : 'green';
+    return '<div class="card"><div style="display:flex;justify-content:space-between;gap:10px"><b>' + esc(f.stakeholder) + ' · ' + esc(f.business) + '</b><span class="badge ' + b + '">' + esc(f.status) + '</span></div>' +
+      row('Amount', f.amount) + '<div class="rl"><span>Term · matures on</span><b>' + f.termMonths + ' months · ' + esc(f.maturesOn || '—') + '</b></div>' +
+      '<div class="rl"><span>Expected profit</span><b>' + (f.fixedProfit ? tk(f.fixedProfit) : '—') + '</b></div></div>';
+  }).join('');
+
+  const tile = (k, c) => { const F = FORMS[k]; return '<button class="tile' + (c || '') + '" onclick="openForm(\'' + k + '\')"><span class="ic">' + F.i + '</span><b>' + F.t + '</b><small>' + F.s + '</small></button>'; };
+  $('mainTiles').innerHTML = ['invest', 'profit', 'pay', 'out'].map(k => tile(k)).join('');
+  const sav = d.stakeholders.some(s => s.savingsAvailable > 0);
+  $('moreTiles').innerHTML = ['conv', 'dep', 'proof'].filter(k => k !== 'conv' || sav).map(k => tile(k)).join('');
+
+  show('adminBox', d.me.role === 'Admin');
+  if (d.me.role === 'Admin') $('userList').innerHTML = d.users.map(u => '<div class="rl"><span>' + esc(u.email) + '</span><b>' + esc(u.role) + '</b></div>').join('');
+  if (!managed) {
+    managed = true;
+    const mf = (id, k) => renderForm($(id), k, () => mf(id, k));
+    mf('m_biz', 'biz'); mf('m_stake', 'stake'); mf('m_user', 'user'); mf('m_pw', 'pw');
+  }
+  hist();
 }
-function savePayment(){
-  run('addPayment', [token, {date:document.getElementById('payDate').value, direction:document.getElementById('payDir').value, party:document.getElementById('payParty').value, business:document.getElementById('payBiz').value, amount:document.getElementById('payAmt').value, txn:document.getElementById('payTxn').value, method:document.getElementById('payMethod').value, note:document.getElementById('payNote').value}],
-    function(){ msg('payMsg','Saved.',true); document.getElementById('payAmt').value=''; document.getElementById('payTxn').value=''; document.getElementById('payNote').value=''; load(); },
-    function(m){ msg('payMsg', m, false); });
+
+/* ---------- History ---------- */
+function hMode(m) { hm = m; hist(); }
+function hist() {
+  $('hPay').classList.toggle('on', hm === 'pay'); $('hProfit').classList.toggle('on', hm === 'profit');
+  if (!DATA) return;
+  const q = $('hq').value.trim().toLowerCase();
+  const rows = (hm === 'pay' ? DATA.payments : DATA.profits).filter(r => !q || JSON.stringify(r).toLowerCase().indexOf(q) > -1);
+  const txn = t => t ? '<br><span class="txn">' + esc(t) + '</span>' : '';
+  $('histList').innerHTML = rows.slice(0, 80).map(r => hm === 'pay'
+    ? '<div class="li"><div><b>' + esc(r.direction) + '</b><br>' + esc(r.party) + (r.business ? ' · ' + esc(r.business) : '') + (r.method ? ' · ' + esc(r.method) : '') + (r.note ? '<br><small>' + esc(r.note) + '</small>' : '') + txn(r.txn) + '</div><div class="r"><b>' + tk(r.amount) + '</b><br><small>' + esc(r.date) + '</small></div></div>'
+    : '<div class="li"><div><b>' + esc(r.business) + ' · ' + esc(fmtMonth(r.forMonth)) + '</b><br><small>' + (r.onAmount ? 'On ' + tk(r.onAmount) : 'On amount —') + (r.allocateTo ? ' · all to ' + esc(r.allocateTo) : '') + '</small>' + (r.note ? '<br><small>' + esc(r.note) + '</small>' : '') + txn(r.txn) + '</div><div class="r"><b>' + tk(r.amount) + '</b><br><small>' + esc(r.date) + '</small></div></div>'
+  ).join('') + (rows.length > 80 ? '<p class="mut">Showing the latest 80 of ' + rows.length + '. Search to find older ones.</p>' : '') || '<p class="mut">Nothing found.</p>';
 }
-function saveBusiness(){
-  run('addBusiness', [token, {name:document.getElementById('bName').value.trim(), owner:document.getElementById('bOwner').value.trim()}],
-    function(){ msg('bMsg','Business added.',true); document.getElementById('bName').value=''; document.getElementById('bOwner').value=''; load(); },
-    function(m){ msg('bMsg', m, false); });
-}
-function saveStakeholder(){
-  run('addStakeholder', [token, {name:document.getElementById('sName').value.trim(), relation:document.getElementById('sRel').value.trim()}],
-    function(){ msg('sMsg','Stakeholder added.',true); document.getElementById('sName').value=''; document.getElementById('sRel').value=''; load(); },
-    function(m){ msg('sMsg', m, false); });
-}
-function saveUser(){
-  run('addUser', [token, document.getElementById('uEmail').value.trim(), document.getElementById('uPw').value, 'Moderator'],
-    function(){ msg('uMsg','Moderator added.',true); document.getElementById('uEmail').value=''; document.getElementById('uPw').value=''; load(); },
-    function(m){ msg('uMsg', m, false); });
-}
-function savePw(){
-  run('changePassword', [token, document.getElementById('cOld').value, document.getElementById('cNew').value],
-    function(){ msg('cMsg','Password changed.',true); document.getElementById('cOld').value=''; document.getElementById('cNew').value=''; },
-    function(m){ msg('cMsg', m, false); });
-}
+
 load();
 </script>
 </body>
