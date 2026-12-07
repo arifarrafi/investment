@@ -332,3 +332,166 @@ function load(){
     document.getElementById('whoPill').textContent = d.me.email + ' · ' + d.me.role;
     document.getElementById('tInvested').textContent = tk(d.totals.invested);
     document.getElementById('tDebt').textContent = tk(d.totals.debt);
+    document.getElementById('tProfit').textContent = tk(d.totals.profit);
+    document.getElementById('tMyProfit').textContent = tk(d.totals.myProfit);
+    var names = d.stakeholders.map(function(s){ return s.name; });
+    var biz = d.businesses.map(function(b){ return b.name; });
+    fillSelect('iBiz', biz); fillSelect('pBiz', biz); fillSelect('payBiz', biz, '— none —');
+    fillSelect('iStake', names); fillSelect('cStake', names); fillSelect('cBiz', biz);
+    fillSelect('depBiz', biz); fillSelect('wStake', names); fillSelect('wBiz', biz);
+    fillSelect('pAlloc', names, 'Split by invested share (usual)');
+    ['iDate','pDate','payDate','cDate','depDate','wDate'].forEach(function(id){ var el=document.getElementById(id); if(!el.value) el.value = today(); });
+    document.getElementById('depStakeList').innerHTML = d.stakeholders.map(function(s){
+      return '<label style="display:block;font-size:14px;color:var(--ink);margin-bottom:6px"><input type="checkbox" class="depStake" value="'+esc(s.name)+'" onchange="updateDepPreview()" style="width:auto;margin-right:8px">'+esc(s.name)+(s.isSelf?' (you)':'')+'</label>';
+    }).join('');
+    document.getElementById('debtList').innerHTML = d.stakeholders.filter(function(s){ return !s.isSelf; }).map(function(s){
+      return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>'+esc(s.name)+'</b><span class="badge red">Owe '+tk(s.total)+'</span></div>'
+      + '<div class="rowline"><span>Invested (still held)</span><b>'+tk(s.investedLeft)+'</b></div>'
+      + '<div class="rowline"><span>Liquid — savings + profit − paid out</span><b>'+tk(s.liquid)+'</b></div>'
+      + '<div class="mut">Savings '+tk(s.savings)+' · Profit share '+tk(s.profit)+' · Paid out '+tk(s.payouts)+'</div></div>';
+    }).join('') || '<p class="mut">No other stakeholders yet.</p>';
+    document.getElementById('bizList').innerHTML = d.businesses.map(function(b){
+      return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>'+esc(b.name)+'</b><span class="badge">'+b.pct.toFixed(1)+'% profit</span></div>'
+      + '<div class="rowline"><span>Invested</span><b>'+tk(b.invested)+'</b></div>'
+      + '<div class="rowline"><span>Profit received</span><b>'+tk(b.profit)+'</b></div>'
+      + '<div class="mut">'+esc(b.owner||'')+(b.startDate?' · from '+esc(b.startDate):'')+'</div></div>';
+    }).join('') || '<p class="mut">No businesses yet.</p>';
+    document.getElementById('depositList').innerHTML = (d.depositPots||[]).map(function(p){
+      return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>'+esc(p.name)+'</b><span class="badge">Total '+tk(p.total)+'</span></div>'
+      + p.members.map(function(m){ return '<div class="rowline"><span>'+esc(m.name)+'</span><b>'+tk(m.amount)+' · '+m.pct.toFixed(1)+'%</b></div>'; }).join('') + '</div>';
+    }).join('') || '<p class="mut">Nothing deposited yet.</p>';
+    document.getElementById('fixedList').innerHTML = (d.fixedTerms||[]).map(function(f){
+      var badge = f.status === 'Matured' ? '<span class="badge amber">Matured</span>' : (f.status === 'Closed' ? '<span class="badge">Closed</span>' : '<span class="badge green">Active</span>');
+      return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>'+esc(f.stakeholder)+' · '+esc(f.business)+'</b>'+badge+'</div>'
+      + '<div class="rowline"><span>Amount</span><b>'+tk(f.amount)+'</b></div>'
+      + '<div class="rowline"><span>Term</span><b>'+f.termMonths+' months</b></div>'
+      + '<div class="rowline"><span>Matures on</span><b>'+esc(f.maturesOn||'—')+'</b></div>'
+      + '<div class="rowline"><span>Expected profit</span><b>'+(f.fixedProfit?tk(f.fixedProfit):'—')+'</b></div></div>';
+    }).join('') || '<p class="mut">No fixed-term investments. Open-ended investments stay invested until withdrawn.</p>';
+    document.getElementById('proofList').innerHTML = d.payments.length ? '<div class="card"><table><tr><th>Date</th><th>What</th><th>Amount</th><th>Txn ID</th></tr>'
+      + d.payments.map(function(p){
+        return '<tr><td>'+esc(p.date)+'</td><td>'+esc(p.direction)+'<br><b>'+esc(p.party)+'</b>'+(p.business?' · '+esc(p.business):'')+(p.method?'<br><span class="mut">'+esc(p.method)+'</span>':'')+(p.note?'<br><span class="mut">'+esc(p.note)+'</span>':'')+'</td><td>'+tk(p.amount)+'</td><td>'+(p.txn?'<span class="txn">'+esc(p.txn)+'</span>':'—')+'</td></tr>';
+      }).join('') + '</table></div>' : '<p class="mut">No payments recorded yet.</p>';
+    document.getElementById('profitHist').innerHTML = d.profits.length ? '<div class="card"><table><tr><th>Date</th><th>Business</th><th>Amount</th><th>Month</th><th>On amount</th><th>Txn ID</th></tr>'
+      + d.profits.map(function(p){ return '<tr><td>'+esc(p.date)+'</td><td>'+esc(p.business)+'</td><td>'+tk(p.amount)+'</td><td>'+esc(fmtMonth(p.forMonth))+'</td><td>'+(p.onAmount?tk(p.onAmount):'—')+'</td><td>'+(p.txn?'<span class="txn">'+esc(p.txn)+'</span>':'—')+'</td></tr>'; }).join('') + '</table></div>' : '<p class="mut">No profit recorded yet.</p>';
+    show('adminBox', d.me.role === 'Admin');
+    if(d.me.role === 'Admin'){
+      document.getElementById('userList').innerHTML = d.users.map(function(u){
+        return '<div class="rowline"><span>'+esc(u.email)+'</span><b>'+esc(u.role)+'</b></div>';
+      }).join('');
+    }
+    updateConvAvail();
+    updateDepPreview();
+    updateProfitBase();
+    updateWithdrawMax();
+  }, function(m){ if(m.indexOf('Session expired')>=0){ doLogout(); } else { alert(m); } });
+}
+function msg(id, text, ok){
+  var el = document.getElementById(id); el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+function toggleModality(){
+  var isFixed = document.getElementById('iMod').value === 'Fixed' && document.getElementById('iType').value === 'Invested';
+  document.getElementById('fixedFields').classList.toggle('hidden', !isFixed);
+}
+function updateWithdrawMax(){
+  var name = document.getElementById('wStake').value;
+  var biz = document.getElementById('wBiz').value;
+  var s = (DATA.stakeholders||[]).filter(function(x){ return x.name===name; })[0];
+  var held = (s && s.investedByBiz && s.investedByBiz[biz]) || 0;
+  document.getElementById('wMax').textContent = s ? ('Invested by '+name+' in '+biz+': '+tk(held)) : '';
+}
+function withdrawAll(){
+  var name = document.getElementById('wStake').value;
+  var biz = document.getElementById('wBiz').value;
+  var s = (DATA.stakeholders||[]).filter(function(x){ return x.name===name; })[0];
+  var held = (s && s.investedByBiz && s.investedByBiz[biz]) || 0;
+  document.getElementById('wAmt').value = Math.round(held);
+}
+function saveWithdrawal(){
+  run('withdrawInvestment', [token, {date:document.getElementById('wDate').value, stakeholder:document.getElementById('wStake').value, business:document.getElementById('wBiz').value, amount:document.getElementById('wAmt').value, txn:document.getElementById('wTxn').value, note:document.getElementById('wNote').value}],
+    function(){ msg('wMsg','Withdrawal recorded — invested reduced.',true); document.getElementById('wAmt').value=''; document.getElementById('wTxn').value=''; document.getElementById('wNote').value=''; load(); },
+    function(m){ msg('wMsg', m, false); });
+}
+function saveInvestment(){
+  run('addInvestment', [token, {date:document.getElementById('iDate').value, business:document.getElementById('iBiz').value, stakeholder:document.getElementById('iStake').value, type:document.getElementById('iType').value, amount:document.getElementById('iAmt').value, txn:document.getElementById('iTxn').value, note:document.getElementById('iNote').value, modality:document.getElementById('iMod').value, termMonths:document.getElementById('iTerm').value, fixedProfit:document.getElementById('iFixedProfit').value}],
+    function(){ msg('iMsg','Saved.',true); document.getElementById('iAmt').value=''; document.getElementById('iTxn').value=''; document.getElementById('iNote').value=''; document.getElementById('iTerm').value=''; document.getElementById('iFixedProfit').value=''; load(); },
+    function(m){ msg('iMsg', m, false); });
+}
+function updateConvAvail(){
+  var name = document.getElementById('cStake').value;
+  var s = (DATA.stakeholders||[]).filter(function(x){ return x.name===name; })[0];
+  document.getElementById('convAvail').textContent = s ? ('Available savings for '+name+': '+tk(s.savingsAvailable)) : '';
+}
+function saveConvert(){
+  run('convertSavings', [token, {date:document.getElementById('cDate').value, stakeholder:document.getElementById('cStake').value, business:document.getElementById('cBiz').value, amount:document.getElementById('cAmt').value, txn:document.getElementById('cTxn').value, note:document.getElementById('cNote').value}],
+    function(){ msg('cvMsg','Converted — savings down, invested up.',true); document.getElementById('cAmt').value=''; document.getElementById('cTxn').value=''; document.getElementById('cNote').value=''; load(); },
+    function(m){ msg('cvMsg', m, false); });
+}
+function depSelected(){
+  return Array.prototype.slice.call(document.querySelectorAll('.depStake:checked')).map(function(c){ return c.value; });
+}
+function updateDepPreview(){
+  var biz = document.getElementById('depBiz').value;
+  var amt = Number(document.getElementById('depAmt').value || 0);
+  var lines = depSelected().map(function(name){
+    var s = (DATA.stakeholders||[]).filter(function(x){ return x.name===name; })[0];
+    if(!s) return '';
+    var pa = (s.profitByBiz && s.profitByBiz[biz]) || 0;
+    var extra = amt > 0 ? (pa >= amt ? ' — covers the full deposit from profit, ৳' + Math.round(pa - amt) + ' stays liquid' : ' — ৳' + Math.round(pa) + ' from profit, ৳' + Math.round(amt - pa) + ' from savings') : '';
+    return name + ': profit in ' + biz + ' ৳' + Math.round(pa) + ', liquid ৳' + Math.round(s.liquid) + extra;
+  });
+  document.getElementById('depPreview').textContent = lines.join('  •  ');
+}
+function saveDeposit(){
+  var names = depSelected();
+  run('addDeposit', [token, {date:document.getElementById('depDate').value, business:document.getElementById('depBiz').value, pot:document.getElementById('depPot').value, amount:document.getElementById('depAmt').value, stakeholders:names, note:document.getElementById('depNote').value}],
+    function(r){
+      var txt = (r.summary||[]).map(function(x){ return x.name + ': ৳' + Math.round(x.amount) + ' (profit ৳' + Math.round(x.fromProfit) + ' + savings ৳' + Math.round(x.fromSavings) + ')'; }).join('; ');
+      msg('depMsg','Deposit recorded. ' + txt, true);
+      document.getElementById('depAmt').value=''; document.getElementById('depNote').value='';
+      document.querySelectorAll('.depStake').forEach(function(c){ c.checked = false; });
+      load();
+    },
+    function(m){ msg('depMsg', m, false); });
+}
+function fmtMonth(v){ var m = String(v||'').match(/^(\d{4})-(\d{2})$/); if(!m) return v||'—'; var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return months[Number(m[2])-1]+' '+m[1]; }
+function updateProfitBase(){
+  var biz = document.getElementById('pBiz').value;
+  var b = (DATA.businesses||[]).filter(function(x){ return x.name===biz; })[0];
+  var el = document.getElementById('pOnAmt');
+  if(b && !el.value) el.value = b.invested;
+}
+function saveProfit(){
+  run('addProfit', [token, {date:document.getElementById('pDate').value, business:document.getElementById('pBiz').value, amount:document.getElementById('pAmt').value, txn:document.getElementById('pTxn').value, note:document.getElementById('pNote').value, forMonth:document.getElementById('pMonth').value, onAmount:document.getElementById('pOnAmt').value, allocateTo:document.getElementById('pAlloc').value}],
+    function(){ msg('pMsg','Saved — profit shares updated.',true); document.getElementById('pAmt').value=''; document.getElementById('pTxn').value=''; document.getElementById('pNote').value=''; document.getElementById('pMonth').value=''; document.getElementById('pOnAmt').value=''; load(); },
+    function(m){ msg('pMsg', m, false); });
+}
+function savePayment(){
+  run('addPayment', [token, {date:document.getElementById('payDate').value, direction:document.getElementById('payDir').value, party:document.getElementById('payParty').value, business:document.getElementById('payBiz').value, amount:document.getElementById('payAmt').value, txn:document.getElementById('payTxn').value, method:document.getElementById('payMethod').value, note:document.getElementById('payNote').value}],
+    function(){ msg('payMsg','Saved.',true); document.getElementById('payAmt').value=''; document.getElementById('payTxn').value=''; document.getElementById('payNote').value=''; load(); },
+    function(m){ msg('payMsg', m, false); });
+}
+function saveBusiness(){
+  run('addBusiness', [token, {name:document.getElementById('bName').value.trim(), owner:document.getElementById('bOwner').value.trim()}],
+    function(){ msg('bMsg','Business added.',true); document.getElementById('bName').value=''; document.getElementById('bOwner').value=''; load(); },
+    function(m){ msg('bMsg', m, false); });
+}
+function saveStakeholder(){
+  run('addStakeholder', [token, {name:document.getElementById('sName').value.trim(), relation:document.getElementById('sRel').value.trim()}],
+    function(){ msg('sMsg','Stakeholder added.',true); document.getElementById('sName').value=''; document.getElementById('sRel').value=''; load(); },
+    function(m){ msg('sMsg', m, false); });
+}
+function saveUser(){
+  run('addUser', [token, document.getElementById('uEmail').value.trim(), document.getElementById('uPw').value, 'Moderator'],
+    function(){ msg('uMsg','Moderator added.',true); document.getElementById('uEmail').value=''; document.getElementById('uPw').value=''; load(); },
+    function(m){ msg('uMsg', m, false); });
+}
+function savePw(){
+  run('changePassword', [token, document.getElementById('cOld').value, document.getElementById('cNew').value],
+    function(){ msg('cMsg','Password changed.',true); document.getElementById('cOld').value=''; document.getElementById('cNew').value=''; },
+    function(m){ msg('cMsg', m, false); });
+}
+load();
+</script>
+</body>
+</html>
